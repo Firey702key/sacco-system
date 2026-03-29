@@ -1,0 +1,128 @@
+{% extends 'members/base.html' %}
+
+{% block content %}
+
+{% if alerts %}
+    {% for alert in alerts %}
+        <div class="alert alert-warning">
+            {{ alert }}
+        </div>
+    {% endfor %}
+{% endif %}
+
+<h2 class="mb-3">Welcome, {{ request.user.username }}</h2>
+
+<p class="text-muted">
+    Manage your savings, loans, and repayments in one place.
+</p>
+
+<div class="row">
+
+<div class="col-md-4">
+    <div class="card bg-success text-white p-3">
+        <h5>Savings Balance</h5>
+        <h3>{{ total_savings }}</h3>
+    </div>
+</div>
+
+<div class="col-md-4">
+    <div class="card bg-info text-white p-3">
+        <h5>Total Deposits</h5>
+        <h3>{{ total_deposits }}</h3>
+    </div>
+</div>
+
+<div class="col-md-4">
+    <div class="card bg-info text-white p-3">
+        <h5>Total loans</h5>
+        <h3>{{ total_loans }}</h3>
+    </div>
+</div>
+
+<div class="col-md-4">
+    <div class="card bg-info text-white p-3">
+        <h5>Approved loans</h5>
+        <h3>{{ approved_loans }}</h3>
+    </div>
+</div>
+<div class="col-md-4">
+    <div class="card bg-warning text-dark p-3">
+        <h5>Pending Loans</h5>
+        <h3>{{ pending_loans }}</h3>
+    </div>
+</div>
+
+</div>
+
+<hr>
+
+<h3>Your Deposits</h3>
+<ul>
+{% for deposit in deposits %}
+    <li>{{ deposit.amount }} on {{ deposit.date }}</li>
+{% empty %}
+    <li>No deposits yet</li>
+{% endfor %}
+</ul>
+
+<h3 class="mb-3">Your Loans</h3>
+
+<div class="row">
+{% for loan in loans %}
+    <div class="col-md-6">
+        <div class="card shadow-sm p-3 mb-3">
+
+            <h5>KES {{ loan.principal }}</h5>
+			
+			{% if loan.ready_for_approval %}
+                <span class="badge bg-primary">Ready for Approval</span>
+            {% endif %}
+
+            <!-- status-->
+            {% if loan.approved %}
+                <span class="badge bg-success mb-2">Approved</span>
+            {% else %}
+                <span class="badge bg-warning text-dark mb-2">Pending</span>
+            {% endif %}
+
+            <!-- Guarantor status -->
+            <p class="mb-1">
+                Guarantors: 
+                <strong>{{ loan.guarantors_approved }}/2</strong>
+            </p>
+
+            {% if loan.guarantors_approved >= 2 %}
+                <span class="text-success small">✔ Ready for approval</span>
+            {% else %}
+                <span class="text-warning small">⚠ Needs guarantors</span>
+            {% endif %}
+
+            <hr>
+
+            <!-- Action buttons -->
+            <div class="d-flex gap-2">
+
+                <!-- Guarantee -->
+                {% if not loan.approved and loan.member != request.user.member and not loan.user_is_guarantor %}
+                    <a href="{% url 'add_guarantor' loan.id %}" 
+                       class="btn btn-info btn-sm">
+                       Guarantee
+                    </a>
+                {% endif %}
+
+                <!-- Repay -->
+                <a href="{% url 'repay_loan' loan.id %}" 
+                   class="btn btn-success btn-sm {% if not loan.approved %}disabled{% endif %}">
+                   💳 Repay
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+{% empty %}
+    <p>No loans yet</p>
+{% endfor %}
+</div>
+
+{% endblock %}

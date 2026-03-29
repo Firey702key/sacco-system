@@ -1,0 +1,17 @@
+{% extends 'members/base.html' %}
+
+{% block content %}
+
+<h2>Add Member</h2>
+
+<form method="POST" class="card p-3 shadow-sm">
+
+{% csrf_token %}
+
+{{ form.as_p }}
+
+<button class="btn btn-success">Add Member</button>
+
+</form>
+
+{% endblock %}

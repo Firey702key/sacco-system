@@ -1,0 +1,56 @@
+{% extends 'members/base.html' %}
+
+{% block content %}
+
+<h2>Repay Loan</h2>
+
+<p><strong>Principal:</strong> KES {{ loan.principal }}</p>
+<p><strong>Interest Rate:</strong> {{ loan.interest_rate }}%</p>
+<p><strong>Total to Repay:</strong> KES {{ loan.repayment_amount }}</p>
+
+<p><strong>Amount Paid:</strong> KES {{ loan.total_paid }}</p>
+<p><strong>Remaining Balance:</strong> KES {{ loan.remaining_balance }}</p>
+
+-<div style="background:#eee; width:100%; height:20px;">
+    <div style="
+        width: {{ loan.total_paid|floatformat:2 }}%;
+        background:green;
+        height:100%;">
+    </div>
+</div>
+
+<h3>Progress</h3>
+
+<p>
+    Paid: {{ loan.total_paid }} / {{ loan.repayment_amount }}
+</p>
+
+<div style="background:#eee; width:100%; height:20px; border-radius:10px;">
+    <div style="
+        width: {{ loan.progress_percentage }}%;
+        background:green;
+        height:100%;
+        border-radius:10px;">
+    </div>
+</div>
+
+<form method="POST">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-success">Pay</button>
+</form>
+
+<h4 class="mt-4">Repayment History</h4>
+
+<ul class="list-group mt-2">
+    {% for repayment in loan.repayment_set.all %}
+        <li class="list-group-item d-flex justify-content-between">
+            KES {{ repayment.amount }}
+            <span>{{ repayment.date_paid }}</span>
+        </li>
+    {% empty %}
+        <li class="list-group-item">No repayments yet.</li>
+    {% endfor %}
+</ul>
+
+{% endblock %}

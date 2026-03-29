@@ -1,0 +1,45 @@
+{% extends 'members/base.html' %}
+
+{% block content %}
+
+<h2>Members</h2>
+
+<table class="table table-striped">
+
+<thead>
+<tr>
+    <th>Name</th>
+    <th>ID Number</th>
+    <th>Phone</th>
+    <th>Savings</th>
+    <th>Profile</th>
+</tr>
+</thead>
+
+<tbody>
+
+{% for member in members %}
+
+<tr>
+    <td>{{ member.first_name }} {{ member.last_name }}</td>
+    <td>{{ member.id_number }}</td>
+    <td>{{ member.phone }}</td>
+    <td>{{ member.savings_balance }}</td>
+    <td>
+        <a class="btn btn-primary btn-sm" href="{% url 'member_detail' member.id %}">View</a>
+    </td>
+</tr>
+
+{% empty %}
+
+<tr>
+<td colspan="5">No members yet</td>
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+{% endblock %}
